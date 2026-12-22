@@ -226,7 +226,7 @@ export default function App(){
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedRouteId])
 
-  const audit = useRoadworks(routePath, routeStartDateTime, authenticated && routeFullyLoaded)
+  const audit = useRoadworks(routePath, routeStartDateTime, authenticated && !!selectedRouteId && routeFullyLoaded)
   function focusRoadwork(work: Roadwork) {
     setSelectedMarker(null)
     audit.select(work)
@@ -960,15 +960,6 @@ export default function App(){
             </SidebarGroup>
           )}
           
-          {authenticated && selectedRouteId && routeFullyLoaded && (
-            <SidebarGroup>
-              <SidebarGroupLabel>Audit route</SidebarGroupLabel>
-              <SidebarGroupContent>
-                <RouteAudit audit={audit} onFocus={focusRoadwork} />
-              </SidebarGroupContent>
-            </SidebarGroup>
-          )}
-
           <SidebarGroup>
             <SidebarGroupLabel>Search POIs along route</SidebarGroupLabel>
             <SidebarGroupContent>
@@ -987,6 +978,13 @@ export default function App(){
                 onPOISearch={handlePOISearch}
                 onClearMarkers={clearSuggestedPOIs}
               />
+            </SidebarGroupContent>
+          </SidebarGroup>
+
+          <SidebarGroup>
+            <SidebarGroupLabel>Audit route</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <RouteAudit audit={audit} />
             </SidebarGroupContent>
           </SidebarGroup>
         </SidebarContent>

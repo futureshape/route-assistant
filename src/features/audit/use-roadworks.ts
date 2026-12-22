@@ -41,6 +41,7 @@ export function useRoadworks(path: RouteCoordinate[], startDateTime: string, ena
   }, [path, date, enabled])
 
   async function run() {
+    if (!enabled || busy) return
     clear()
     const controller = new AbortController()
     request.current = controller
@@ -71,5 +72,5 @@ export function useRoadworks(path: RouteCoordinate[], startDateTime: string, ena
     setShowLowImpact(!showLowImpact)
   }
 
-  return { date, results, selected, select, error, busy, run, clear, lowImpactCount, showLowImpact, toggleLowImpact }
+  return { enabled, date, results, selected, select, error, busy, run, clear, lowImpactCount, showLowImpact, toggleLowImpact }
 }

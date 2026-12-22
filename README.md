@@ -12,11 +12,11 @@ A full-stack web application that helps cyclists explore routes and discover Poi
 
 ### Route audit
 
-After loading a UK route, open **Audit route → Roadworks** and select **Check roadworks**. The audit uses the full UK calendar day from **Route Timing**, or today in the UK if no date is set. Select a result to see the reported restriction, dates and details on the map. Audit results stay separate from POIs.
+After loading a UK route, open **Audit route → Roadworks (one.network)** and select **Check roadworks**. The audit uses the full UK calendar day from **Route Timing**, or today in the UK if no date is set. Select a map pin to see the reported restriction, dates and details on the map. Audit results stay separate from POIs.
 
-**Show low-impact works** reveals entries hidden by default from both the list and map. The filter looks for no carriageway incursion and unlikely delays. It keeps works visible if the reported impact is higher or the description flags cycling or a potential restriction.
+**Show low-impact works** reveals entries hidden by default from the map. The filter looks for no carriageway incursion and unlikely delays. It keeps works visible if the reported impact is higher or the description flags cycling or a potential restriction.
 
-The server requests public one.network roadworks tiles along the route. It checks reported points, lines and areas within 50 metres of the route, skips cancelled and completed works, and lists matches in route order. A match can be on a neighbouring street. Coverage varies, and a work site whose reported location lies farther away can be missed. Audits accept up to 500 km and 50,000 route points per request.
+The server requests public one.network roadworks tiles along the route. It checks reported points, lines and areas within 50 metres of the route, skips cancelled and completed works, and displays matches as map pins. A match can be on a neighbouring street. Coverage varies, and a work site whose reported location lies farther away can be missed. Audits accept up to 500 km and 50,000 route points per request.
 
 Run the offline audit tests with `node --test tests/roadworks.test.mjs`. The roadworks service uses Node.js 18+ built-in fetch.
 
