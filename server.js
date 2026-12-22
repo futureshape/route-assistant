@@ -975,6 +975,19 @@ app.post('/api/logout', csrfProtection, (req, res) => {
   });
 });
 
+app.post('/api/audit/roadworks', csrfProtection, requireAuth, requireAccess, async (req, res) => {
+  try {
+    const { auditRoadworks } = await import('./roadworks.mjs');
+    const results = await auditRoadworks(req.body || {}, { cancelled: () => res.destroyed });
+    if (!res.destroyed) res.json(results);
+  } catch (error) {
+    if (res.destroyed) return;
+    if (error.name === 'AuditInputError') return res.status(400).json({ error: error.message });
+    console.error('Roadworks audit failed', error);
+    res.status(502).json({ error: 'Could not check the whole route. Please try again.' });
+  }
+});
+
 // Google Maps POI Search endpoint (moved to subpath)
 app.post('/api/poi-search/google-maps', csrfProtection, requireAuth, requireAccess, async (req, res) => {
   const { textQuery, encodedPolyline, routingOrigin } = req.body || {};

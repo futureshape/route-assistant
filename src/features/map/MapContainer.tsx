@@ -1,5 +1,7 @@
+import { RoadworkDetails } from '@/features/audit/RouteAudit'
+import type { Roadwork } from '@/features/audit/use-roadworks'
 import { useEffect, useMemo, memo, useState } from 'react'
-import { APIProvider, Map, Marker, useMap } from '@vis.gl/react-google-maps'
+import { APIProvider, Map, Marker, InfoWindow, useMap } from '@vis.gl/react-google-maps'
 import { ListTodo } from 'lucide-react'
 import { RoutePolyline } from './RoutePolyline'
 import { POIMarkers } from './POIMarkers'
@@ -64,6 +66,10 @@ const ChartHoverMarker = memo(({ position, color }: { position: { lat: number; l
 })
 
 interface MapContainerProps {
+  roadworks: Roadwork[] | null
+  selectedWork: Roadwork | null
+  onWorkClick: (work: Roadwork) => void
+  onWorkClose: () => void
   googleMapsApiKey: string
   mapCenter: { lat: number; lng: number }
   mapZoom: number
@@ -120,6 +126,7 @@ function MapInstanceCapture({
 }
 
 export function MapContainer({
+  roadworks, selectedWork, onWorkClick, onWorkClose,
   googleMapsApiKey,
   mapCenter,
   mapZoom,
@@ -275,6 +282,17 @@ export function MapContainer({
               <ChartHoverMarker position={chartHoverPosition} color={routeColor} />
             )}
           
+            {roadworks?.map(work => (
+              <Marker key={work.id} position={{ lat: work.lat, lng: work.lng }}
+                title={work.road} label="🚧" onClick={() => onWorkClick(work)} />
+            ))}
+            {selectedWork && (
+              <InfoWindow key={selectedWork.id} position={{ lat: selectedWork.lat, lng: selectedWork.lng }}
+                pixelOffset={[0, -38]} onCloseClick={onWorkClose}>
+                <RoadworkDetails work={selectedWork} />
+              </InfoWindow>
+            )}
+
             {/* POI Markers */}
             <POIMarkers
               markers={markers}
