@@ -1,3 +1,5 @@
+import { RouteAudit } from '@/features/audit/RouteAudit'
+import { useRoadworks, type Roadwork } from '@/features/audit/use-roadworks'
 import { useEffect, useRef, useState, useMemo } from 'react'
 import { Mountain, HelpCircle } from 'lucide-react'
 import { getCookie, throttle } from '@/lib/utils'
@@ -223,6 +225,14 @@ export default function App(){
   // loadTiming is stable (useCallback with no deps) so omitting it is safe
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedRouteId])
+
+  const audit = useRoadworks(routePath, routeStartDateTime, authenticated && !!selectedRouteId && routeFullyLoaded)
+  function focusRoadwork(work: Roadwork) {
+    setSelectedMarker(null)
+    audit.select(work)
+    mapInstanceRef.current?.panTo({ lat: work.lat, lng: work.lng })
+    mapInstanceRef.current?.setZoom(17)
+  }
 
   const mapInstanceRef = useRef<google.maps.Map | null>(null)
 
@@ -970,6 +980,13 @@ export default function App(){
               />
             </SidebarGroupContent>
           </SidebarGroup>
+
+          <SidebarGroup>
+            <SidebarGroupLabel>Audit route</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <RouteAudit audit={audit} />
+            </SidebarGroupContent>
+          </SidebarGroup>
         </SidebarContent>
       </Sidebar>
       <SidebarInset>
@@ -1041,6 +1058,10 @@ export default function App(){
                 routePath={routePath}
                 routeColor={routeColor}
                 routeDistance={selectedRouteId ? (routes.find(r => r.id === selectedRouteId)?.distance || null) : null}
+                roadworks={audit.results}
+                selectedWork={audit.selected}
+                onWorkClick={focusRoadwork}
+                onWorkClose={() => audit.select(null)}
                 markers={filteredMarkers}
                 markerStates={markerStates}
                 selectedMarker={selectedMarker}
@@ -1054,7 +1075,7 @@ export default function App(){
                   setMapCenter(center)
                   setMapZoom(zoom)
                 }}
-                onMarkerClick={handleMarkerClick}
+                onMarkerClick={poi => { audit.select(null); handleMarkerClick(poi) }}
                 onCloseInfoWindow={() => setSelectedMarker(null)}
                 onUpdateMarkerState={updateMarkerState}
                 onPOIUpdate={updatePOI}
